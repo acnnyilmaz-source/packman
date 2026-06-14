@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Pacman - Kendi Karakterini Yarat!</title>
+    <!-- Google Fonts: Orbitron for modern arcade UI, Press Start 2P for retro feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Canvas for retro matrix/particle background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="game-header">
+            <h1 class="logo">NEON<span>PACMAN</span></h1>
+            <p class="subtitle">Özel Karakterli Arcade Deneyimi</p>
+        </header>
+
+        <!-- MAIN WINDOW -->
+        <main class="main-window">
+            
+            <!-- SECTION 1: CHARACTER CUSTOMIZATION (SCREEN 1) -->
+            <section id="customizer-screen" class="glass-panel active">
+                <h2 class="panel-title">Karakterini Yarat</h2>
+                
+                <div class="customizer-grid">
+                    <!-- Left: Preview -->
+                    <div class="preview-container">
+                        <div class="character-preview-card">
+                            <h3 class="preview-title">Önizleme</h3>
+                            <div class="canvas-preview-wrapper">
+                                <canvas id="preview-canvas" width="120" height="120"></canvas>
+                            </div>
+                            <div id="preview-name-tag" class="preview-name-tag">Atakan</div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Form Controls -->
+                    <div class="controls-container">
+                        <!-- Name Input -->
+                        <div class="form-group">
+                            <label for="char-name">Karakter Adı</label>
+                            <input type="text" id="char-name" value="Atakan" maxlength="12" autocomplete="off">
+                            <div class="name-suggestions">
+                                <button type="button" class="btn-suggest" data-name="Atakan">Atakan</button>
+                                <button type="button" class="btn-suggest" data-name="Barış Arda">Barış Arda</button>
+                                <button type="button" class="btn-suggest" data-name="Cemre">Cemre</button>
+                            </div>
+                        </div>
+
+                        <!-- Gender Select -->
+                        <div class="form-group">
+                            <label>Cinsiyet / Tarz</label>
+                            <div class="gender-toggle-group">
+                                <button type="button" class="btn-toggle active" id="gender-male" data-gender="male">
+                                    <span class="icon">♂</span> Erkek
+                                </button>
+                                <button type="button" class="btn-toggle" id="gender-female" data-gender="female">
+                                    <span class="icon">♀</span> Kız
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Accessory Select -->
+                        <div class="form-group">
+                            <label for="char-accessory">Aksesuar</label>
+                            <select id="char-accessory">
+                                <option value="none">Hiçbiri</option>
+                                <option value="cap" class="male-opt">Şapka (Cool Cap)</option>
+                                <option value="bowtie" class="male-opt">Papyon (Gentleman)</option>
+                                <option value="bow" class="female-opt hidden">Süslü Fiyonk / Kurdele</option>
+                                <option value="lashes" class="female-opt hidden">Uzun Kirpikler</option>
+                            </select>
+                        </div>
+
+                        <!-- Color Picker -->
+                        <div class="form-group">
+                            <label>Renk Seçimi</label>
+                            <div class="color-picker-grid">
+                                <button type="button" class="color-btn active" data-color="#ff007f" style="--color-theme: #ff007f;"></button>
+                                <button type="button" class="color-btn" data-color="#00f0ff" style="--color-theme: #00f0ff;"></button>
+                                <button type="button" class="color-btn" data-color="#ffee00" style="--color-theme: #ffee00;"></button>
+                                <button type="button" class="color-btn" data-color="#39ff14" style="--color-theme: #39ff14;"></button>
+                                <button type="button" class="color-btn" data-color="#ff5e00" style="--color-theme: #ff5e00;"></button>
+                                <button type="button" class="color-btn" data-color="#b026ff" style="--color-theme: #b026ff;"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button type="button" id="btn-start" class="btn-primary pulse">OYUNU BAŞLAT</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: GAMEPLAY SCREEN (SCREEN 2) -->
+            <section id="game-screen" class="glass-panel hidden">
+                <div class="game-dashboard">
+                    <div class="score-card">
+                        <span class="label">SKOR</span>
+                        <span id="score-val" class="value">00000</span>
+                    </div>
+                    <div class="score-card">
+                        <span class="label">EN YÜKSEK</span>
+                        <span id="highscore-val" class="value">00000</span>
+                    </div>
+                    <div class="lives-card">
+                        <span class="label">CANLAR</span>
+                        <div id="lives-container" class="lives-container"></div>
+                    </div>
+                    <div class="level-card">
+                        <span class="label">SEVİYE</span>
+                        <span id="level-val" class="value">1</span>
+                    </div>
+                </div>
+
+                <div class="game-viewport">
+                    <!-- Game Canvas -->
+                    <div class="canvas-container">
+                        <canvas id="game-canvas" width="560" height="620"></canvas>
+                        
+                        <!-- Overlay: Countdown / Get Ready -->
+                        <div id="ready-overlay" class="game-overlay active">
+                            <div class="overlay-content">
+                                <h3 id="ready-text" class="glow-text">HAZIRLAN!</h3>
+                                <p class="sub-text">Ok Tuşları veya WASD ile hareket et</p>
+                            </div>
+                        </div>
+
+                        <!-- Overlay: Game Over -->
+                        <div id="gameover-overlay" class="game-overlay hidden">
+                            <div class="overlay-content">
+                                <h3 class="glow-text text-danger">OYUN BİTTİ</h3>
+                                <div class="final-score-box">
+                                    <p>Karakter: <span id="final-char-name" class="highlight">Atakan</span></p>
+                                    <p>Skor: <span id="final-score" class="highlight">0</span></p>
+                                </div>
+                                <button type="button" id="btn-restart" class="btn-primary">TEKRAR DENE</button>
+                                <button type="button" id="btn-menu" class="btn-secondary">ANA MENÜ</button>
+                            </div>
+                        </div>
+
+                        <!-- Overlay: Level Win -->
+                        <div id="win-overlay" class="game-overlay hidden">
+                            <div class="overlay-content">
+                                <h3 class="glow-text text-success">TEBRİKLER!</h3>
+                                <p class="sub-text">Seviye Tamamlandı!</p>
+                                <button type="button" id="btn-next-level" class="btn-primary">SONRAKİ SEVİYE</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer controls inside game -->
+                <div class="game-footer">
+                    <button type="button" id="btn-sound-toggle" class="btn-icon">
+                        <span class="icon-sound">🔊</span>
+                    </button>
+                    <div class="instructions">
+                        <span>Yön Tuşları / WASD</span> ile yönlendir. <span>P</span>: Duraklat
+                    </div>
+                    <button type="button" id="btn-quit" class="btn-secondary">OYUNDAN ÇIK</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script tags -->
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
